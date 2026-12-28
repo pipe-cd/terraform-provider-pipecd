@@ -38,8 +38,8 @@ func TestAccDataSourceApplication(t *testing.T) {
 			Name:             "test_name",
 			ProjectId:        "test_project",
 			PipedId:          "test_piped_id",
-			Kind:             model.ApplicationKind_CLOUDRUN,
-			PlatformProvider: "test_provider",
+			Kind:             model.ApplicationKind_CLOUDRUN, //nolint:staticcheck // Exercise legacy response fields read by the provider.
+			PlatformProvider: "test_provider",                //nolint:staticcheck // Exercise legacy response fields read by the provider.
 			Description:      "test_desc",
 			GitPath: &model.ApplicationGitPath{
 				Repo: &model.ApplicationGitRepository{

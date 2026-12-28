@@ -177,25 +177,14 @@ func (a *ApplicationResource) Schema(_ context.Context, _ resource.SchemaRequest
 	}
 }
 
-func (a *applicationResourceModel) application() *model.Application {
-	git := &model.ApplicationGitPath{
+func (a *applicationResourceModel) gitPath() *model.ApplicationGitPath {
+	return &model.ApplicationGitPath{
 		Repo: &model.ApplicationGitRepository{
 			Id: a.Git.RepositoryID.ValueString(),
 		},
 		Path:           a.Git.Path.ValueString(),
 		ConfigFilename: a.Git.Filename.ValueString(),
 	}
-	kind := model.ApplicationKind_value[a.Kind.ValueString()]
-	app := &model.Application{
-		Id:               a.ID.ValueString(),
-		Name:             a.Name.ValueString(),
-		PipedId:          a.PipedID.ValueString(),
-		GitPath:          git,
-		Kind:             model.ApplicationKind(kind),
-		PlatformProvider: a.PlatformProvider.ValueString(),
-		Description:      a.Description.ValueString(),
-	}
-	return app
 }
 
 func (a *ApplicationResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -206,14 +195,13 @@ func (a *ApplicationResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	app := plan.application()
 	addReq := &api.AddApplicationRequest{
-		Name:             app.Name,
-		PipedId:          app.PipedId,
-		GitPath:          app.GitPath,
-		Kind:             app.Kind,             //nolint:staticcheck
-		PlatformProvider: app.PlatformProvider, //nolint:staticcheck
-		Description:      app.Description,
+		Name:             plan.Name.ValueString(),
+		PipedId:          plan.PipedID.ValueString(),
+		GitPath:          plan.gitPath(),
+		Kind:             model.ApplicationKind(model.ApplicationKind_value[plan.Kind.ValueString()]),
+		PlatformProvider: plan.PlatformProvider.ValueString(),
+		Description:      plan.Description.ValueString(),
 	}
 
 	addResp, err := a.c.AddApplication(ctx, addReq)
@@ -276,10 +264,10 @@ func (a *ApplicationResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 	updateReq := &api.UpdateApplicationRequest{
-		ApplicationId:    plan.application().Id,
-		PipedId:          plan.application().PipedId,
-		PlatformProvider: plan.application().PlatformProvider, //nolint:staticcheck
-		GitPath:          plan.application().GitPath,
+		ApplicationId:    plan.ID.ValueString(),
+		PipedId:          plan.PipedID.ValueString(),
+		PlatformProvider: plan.PlatformProvider.ValueString(),
+		GitPath:          plan.gitPath(),
 	}
 	if _, err := a.c.UpdateApplication(ctx, updateReq); err != nil {
 		resp.Diagnostics.AddError(

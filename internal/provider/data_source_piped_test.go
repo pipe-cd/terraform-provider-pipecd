@@ -45,7 +45,7 @@ func TestAccDataSourcePiped(t *testing.T) {
 					Branch: "test_repo_branch",
 				},
 			},
-			PlatformProviders: []*model.Piped_PlatformProvider{
+			PlatformProviders: []*model.Piped_PlatformProvider{ //nolint:staticcheck // Exercise legacy response fields read by the provider.
 				{
 					Name: "test_provider_name",
 					Type: "test_provider_type",

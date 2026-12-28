@@ -20,7 +20,7 @@ jobs:
           go-version: 'stable'
           cache: true
       - name: Install golangci-lint
-        run: go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
       - name: Run golangci-lint
         run: golangci-lint run ./...
   test:
@@ -31,5 +31,16 @@ jobs:
         with:
           go-version: 'stable'
           cache: true
+      - name: Install Terraform for acceptance tests
+        env:
+          TF_VERSION: '1.17.3'
+          TF_SHA256: c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive="terraform_${TF_VERSION}_linux_amd64.zip"
+          curl -fsSLO --retry 3 "https://releases.hashicorp.com/terraform/${TF_VERSION}/${archive}"
+          echo "${TF_SHA256}  ${archive}" | sha256sum -c -
+          unzip -q "$archive" terraform
+          echo "TF_ACC_TERRAFORM_PATH=$RUNNER_TEMP/terraform" >> "$GITHUB_ENV"
       - name: Run tests
         run: make testacc
